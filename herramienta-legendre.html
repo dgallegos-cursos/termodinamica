@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La transformada de Legendre y cuatro sistemas — Termodinámica</title>
+<link rel="stylesheet" href="style.css">
+<style>
+:root { --green: #2e7d32; }
+@media (prefers-color-scheme: dark) { :root { --green: #7cc47f; } }
+.hint { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); margin: 0 0 8px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 0 0 12px; }
+.box h3 { font-family: var(--sans); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+.box p { margin: 0.3em 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 0 8px 8px 0; max-width: 100%; }
+.seg button { font: inherit; font-family: var(--sans); font-size: 0.85rem; background: var(--surface); color: var(--ink); border: 0; padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--blue); color: var(--surface); }
+.seg.grid4 { display: grid; grid-template-columns: repeat(4, auto); }
+@media (max-width: 620px) { .seg.grid4 { grid-template-columns: 1fr 1fr; } .seg.grid4 button:nth-child(3) { border-left: 0; } .seg.grid4 button:nth-child(n+3) { border-top: 1px solid var(--line); } }
+.seg.wrapb { display: flex; flex-wrap: wrap; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
+.row > span { margin-bottom: 8px; }
+.sl { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: baseline; margin: 6px 0; font-family: var(--sans); font-size: 0.88rem; }
+.sl label { color: var(--muted); }
+.sl output { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.sl input { grid-column: 1 / -1; width: 100%; margin: 2px 0 0; accent-color: var(--blue); }
+.sl.pi input { accent-color: var(--orange); }
+.sl.pi label { color: var(--orange); font-weight: 600; }
+.sl.x2 input { accent-color: var(--green); }
+[hidden] { display: none !important; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.desc { margin: 4px 0 10px; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--sans); fill: var(--muted); font-size: 13px; }
+svg .cf { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+svg .cf.env { stroke-dasharray: 2 4; stroke-width: 2.2; }
+svg .cf.bad { stroke: var(--orange); }
+svg .cl { fill: none; stroke: var(--blue); stroke-width: 1.6; }
+svg .ct { fill: none; stroke: var(--orange); stroke-width: 1.6; stroke-dasharray: 7 4; }
+svg .cg { fill: none; stroke: var(--green); stroke-width: 1.8; }
+svg .cg2 { fill: none; stroke: var(--green); stroke-width: 1.2; stroke-dasharray: 3 3; }
+svg .ce { fill: none; stroke: var(--muted); stroke-opacity: 0.45; stroke-width: 0.9; }
+svg .ax { stroke: var(--muted); stroke-width: 1; }
+svg .gd { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2 3; }
+svg .pt { fill: var(--ink); }
+svg .pg { fill: var(--green); }
+svg .tg { fill: var(--green); }
+svg .to { fill: var(--orange); }
+svg .ti { fill: var(--ink); }
+.leg { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 10px; }
+.leg span::before { content: ""; display: inline-block; width: 20px; height: 0; vertical-align: middle; margin-right: 5px; }
+.leg .lf::before { border-top: 3px solid var(--ink); }
+.leg .lfd::before { border-top: 3px dotted var(--ink); }
+.leg .ll::before { border-top: 2px solid var(--blue); }
+.leg .lt::before { border-top: 2px dashed var(--orange); }
+.leg .lg::before { border-top: 2px solid var(--green); }
+.leg .le::before { border-top: 1px solid var(--muted); }
+.leg .lb::before { border-top: 3px solid var(--orange); }
+.leg .lt2::before { border-top: 2px dashed var(--blue); }
+.leg .lg2::before { border-top: 2px dotted var(--green); }
+table.res td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+table.res td { padding: 5px 6px; }
+ul.msgs { list-style: none; padding: 0; margin: 0; }
+ul.msgs li { border-left: 4px solid var(--blue); background: var(--blue-soft); border-radius: 4px; padding: 8px 12px; margin: 0 0 6px; font-size: 0.95rem; }
+ul.msgs li.warn { border-left-color: var(--orange); background: var(--orange-soft); }
+.quote { border-left: 4px solid var(--blue); background: var(--blue-soft); border-radius: 4px; padding: 8px 12px; margin: 10px 0 4px; font-style: italic; font-size: 0.95rem; }
+.quote b { font-style: normal; }
+.quote .src { display: block; font-style: normal; font-family: var(--sans); font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+.frm p { margin: 0.45em 0; font-size: 0.95rem; overflow-x: auto; }
+.frm .lbl { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); display: block; }
+details { border-top: 1px solid var(--line); padding: 8px 0; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+details p { margin: 8px 0 4px; }
+.box details { border: 0; padding: 4px 0 0; }
+.box summary { font-family: var(--sans); font-size: 0.88rem; font-weight: 600; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
+@media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+.readout { font-family: var(--sans); font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; margin: 4px 0 14px; }
+.readout b { color: var(--ink); font-weight: 600; }
+ol.cons { list-style: none; padding: 0; margin: 0; counter-reset: c; }
+ol.cons li { counter-increment: c; position: relative; padding: 8px 12px 8px 40px; margin: 0 0 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: default; overflow-x: auto; }
+ol.cons li::before { content: counter(c); position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; border-radius: 50%; font-family: var(--sans); font-size: 0.8rem; line-height: 20px; text-align: center; color: var(--surface); background: var(--muted); }
+ol.cons li.k1::before, ol.cons li.k3::before { background: var(--orange); }
+ol.cons li.k2::before { background: var(--ink); }
+ol.cons li.k4::before { background: var(--blue); }
+ol.cons li.no::before { content: "×"; background: var(--orange); }
+ol.cons li:hover, ol.cons li:focus { border-color: var(--blue); outline: none; }
+ol.cons .lbl { font-family: var(--sans); font-size: 0.8rem; font-weight: 600; color: var(--muted); display: block; }
+ol.cons p { margin: 0.2em 0; }
+.hl-1 line.e1, .hl-2 line.e2, .hl-3 line.e3, .hl-4 line.e4 { stroke-width: 3.6; stroke-opacity: 1; }
+.hl-1 circle.e1, .hl-2 circle.e2, .hl-3 circle.e3, .hl-4 circle.e4 { stroke: var(--orange); stroke-width: 9; stroke-opacity: 0.35; }
+.hl-4 circle.tb.e4 { stroke: var(--blue); }
+.hl-1 text.e1, .hl-2 text.e2, .hl-3 text.e3, .hl-4 text.e4 { font-weight: 700; font-size: 15px; }
+svg .cb { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-dasharray: 7 4; }
+svg .tb { fill: var(--blue); }
+.two h3 { font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--muted); margin: 4px 0 2px; }
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<span class="crumbs"><a class="owner" href="https://domingogallegos.com/">Domingo Gallegos</a><span class="sep">›</span><a class="brand" href="index.html">Termodinámica<span> ·</span> notas</a></span>
+<nav><a href="index.html">Inicio</a><a href="axiomas.html">Los axiomas</a><a href="index.html#clases">Clases</a><a href="index.html#herramientas">Herramientas</a><a href="parte-1.html">Resumen de la Parte I</a><a href="erratas.html">Fe de erratas</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<p class="kicker">Herramienta interactiva · Clase 26</p>
+<h1>La transformada de Legendre y cuatro sistemas</h1>
+<p class="status">Esta herramienta ilustra las notas; no las sustituye.</p>
+<p class="lead">Cada potencial termodinámico es la transformada de Legendre de <i>U</i> respecto a las variables que cambian. Aquí puedes ver la construcción de la Figura 4 de la Clase 26 para cuatro sistemas: elige el sistema y el paso, mueve la pendiente Π y compara ψ(Π) con el mínimo de <i>f</i> − Π<i>x</i>.</p>
+
+<div class="quote"><b>Transformada de Legendre:</b> Si <i>f</i>(<i>x</i>) es dos veces diferenciable y <i>d</i>²<i>f</i>/<i>dx</i>² &gt; 0, su transformada de Legendre es ψ(Π) = <i>f</i> − Π <i>x</i>, con Π = <i>df</i>/<i>dx</i>. La transformada inversa es <i>f</i>(<i>x</i>) = ψ + Π <i>x</i>, con <i>x</i> = −<i>d</i>ψ/<i>d</i>Π.<span class="src">Clase 26, recuadro «Transformada de Legendre»</span></div>
+
+<h2>El sistema y el paso</h2>
+<div class="box">
+<div class="seg grid4" role="group" aria-label="Sistema" id="sysseg"></div>
+<div class="row" id="cvrow"><span>Gas:</span><div class="seg" role="group" aria-label="Capacidad calorífica molar"><button id="cv-3" aria-pressed="true">Monoatómico</button><button id="cv-5" aria-pressed="false">Diatómico</button></div></div>
+<p class="hint" id="syshint"></p>
+<div class="row"><span>Paso:</span><div class="seg wrapb" role="group" aria-label="Paso" id="stepseg"></div></div>
+<p class="desc" id="desc"></p>
+<div id="fixed"></div>
+<div class="sl pi"><label for="s-pi" id="l-pi">Pendiente Π</label><output id="o-pi"></output><input type="range" id="s-pi" min="0" max="1000" step="1" value="500"></div>
+</div>
+
+<h2>La construcción</h2>
+<div class="row"><span>Ver:</span><div class="seg" role="group" aria-label="Ver"><button id="v-tan" aria-pressed="true">Tangente</button><button id="v-env" aria-pressed="false">Envolvente</button></div></div>
+<div class="two">
+<div>
+<h3 id="t-main"></h3>
+<svg id="plot" viewBox="0 0 400 280" role="img" aria-label="Gráfica de f, la recta Π x y la tangente de pendiente Π"></svg>
+<div class="leg" id="leg"></div>
+<div class="sl x2" id="x2wrap"><label for="s-x2" id="l-x2">Otro estado</label><output id="o-x2"></output><input type="range" id="s-x2" min="0" max="1000" step="1" value="250"></div>
+</div>
+<div>
+<h3 id="t-psi"></h3>
+<svg id="pplot" viewBox="0 0 400 280" role="img" aria-label="Gráfica de la transformada ψ(Π)"></svg>
+<div class="leg" id="pleg"></div>
+</div>
+</div>
+<p class="readout" id="readout"></p>
+
+<h2>Cómo se construye ψ</h2>
+<p class="hint">Pasa el cursor o toca cada paso para resaltar su parte en las gráficas.</p>
+<ol class="cons" id="cons"></ol>
+
+<ul class="msgs" id="msgs"></ul>
+
+
+<h2>Para practicar</h2>
+<details><summary>Gas ideal: <i>G</i> = μ<i>n</i></summary>
+<p>En el paso «<i>F</i> → <i>G</i>», con <i>n</i> = 1 mol, compara ψ(Π) = <i>G</i> con el potencial químico de (23) en el mismo estado (paso «<i>F</i> → Ω» con la misma <i>T</i> y el mismo volumen por mol). ¿Por qué coinciden?</p>
+<details><summary>Ver respuesta</summary><p>De las variables naturales de <i>G</i>, sólo <i>n</i> es extensiva, así que <i>G</i>(<i>T</i>, <i>p</i>, <i>n</i>) = <i>n</i> μ(<i>T</i>, <i>p</i>): el potencial químico es la energía libre de Gibbs por mol.</p></details>
+</details>
+<details><summary>Radiación electromagnética: ¿por qué falla <i>F</i> → <i>G</i>?</summary>
+<p>Elige el paso «<i>F</i> → <i>G</i>» de la radiación y mueve Π. ¿Para qué pendiente tiene mínimo <i>F</i> − Π<i>V</i>? ¿Qué dice esto de su potencial químico?</p>
+<details><summary>Ver respuesta</summary><p>A <i>T</i> fija, <i>F</i> = −<i>a</i><sub>r</sub><i>VT</i>⁴/3 es una recta en <i>V</i>: su segunda derivada es cero y la presión <i>a</i><sub>r</sub><i>T</i>⁴/3 no depende de <i>V</i>, así que no se puede despejar <i>V</i>(<i>T</i>, <i>p</i>). La única tangente es la propia recta, que pasa por el origen, y <i>G</i> = <i>F</i> + <i>pV</i> = 0 en todos los estados. <i>G</i> no es una función fundamental de la radiación, y la forma de Euler, <i>U</i> = <i>TS</i> − <i>pV</i>, dice que μ = 0.</p></details>
+</details>
+<details><summary>Paramagneto ideal: la hipótesis para <i>U</i> − <i>B</i><sub>0</sub>𝓜</summary>
+<p>Verifica que <i>U</i>(<i>S</i>, 𝓜) es convexa en 𝓜 a <i>S</i> fija, y compara con el valor de <i>d</i>²<i>f</i>/<i>dx</i>² que muestra la herramienta en el paso «<i>U</i> → <i>U</i> − <i>B</i><sub>0</sub>𝓜».</p>
+<details><summary>Ver respuesta</summary><p>Derivando dos veces, (∂²<i>U</i>/∂𝓜²)<sub><i>S</i></sub> = [<i>U</i>/(𝒞<i>C</i><sub>𝓜</sub>)] [1 + 𝓜²/(𝒞<i>C</i><sub>𝓜</sub>)] &gt; 0, porque <i>U</i> &gt; 0. La transformada existe, aunque no tiene una expresión con funciones elementales.</p></details>
+</details>
+
+<p class="hint" style="margin-top:18px">Para el gas de Van der Waals, <i>F</i>(<i>T</i>, <i>V</i>, <i>n</i>) y <i>G</i>(<i>T</i>, <i>p</i>, <i>n</i>) son el Problema 1 de la Clase 26. Las ecuaciones (13)–(26) citadas aquí son las de la Clase 26.</p>
+
+</div></main>
+<footer class="site"><div class="wrap">
+<p>Borrador, versión 2027-1 (12 de noviembre de 2026). © 2026 Domingo Gallegos. Notas y herramientas bajo licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>: puedes compartirlas citando la fuente, sin fines comerciales y sin modificarlas.</p>
+<p>Las herramientas interactivas ilustran las notas; no las sustituyen. Este sitio no usa cookies ni seguimiento.</p>
+</div></footer>
+<script>
+(function () {
+  "use strict";
+  var R = 8.314;
+  var ATM = 101325;
+  var LN = Math.log, EXP = Math.exp, POW = Math.pow;
+
+  /* ---------- Física ---------- */
+  function gasPar(cv) { var Tref = 300; return { cv: cv, cp: cv + R, n: 1, Tref: Tref, pref: ATM, vref: R * Tref / ATM, sref: 0 }; }
+  function gasU(S, V, n, c) { return n * c.cv * c.Tref * POW(n * c.vref / V, R / c.cv) * EXP((S / n - c.sref) / c.cv); }
+  function gasF(T, V, n, c) { return n * c.cv * T - n * T * (c.sref + c.cv * LN(T / c.Tref) + R * LN(V / (n * c.vref))); }
+  function gasMu(T, V, n, c) { return c.cv * T - T * (c.sref + c.cv * LN(T / c.Tref) + R * LN(V / (n * c.vref))) + R * T; }
+  function gasG(T, p, n, c) { return n * T * (c.cp - c.sref - c.cp * LN(T / c.Tref) + R * LN(p / c.pref)); }
+  function gasH(S, p, n, c) { return n * c.cp * c.Tref * POW(p / c.pref, R / c.cp) * EXP((S / n - c.sref) / c.cp); }
+  function gasO(T, V, mu, c) { return -V * c.pref * POW(T / c.Tref, c.cp / R) * EXP((mu / T - c.cp + c.sref) / R); }
+
+  var VDW = { a: 0.1355, b: 3.20e-5, cv: 1.5 * R, n: 1, Tref: 300, vref: R * 300 / ATM, sref: 0 };
+  VDW.Tc = 8 * VDW.a / (27 * R * VDW.b);
+  function vdwT(S, V, c) { var v = V / c.n; return c.Tref * POW((c.vref - c.b) / (v - c.b), R / c.cv) * EXP((S / c.n - c.sref) / c.cv); }
+  function vdwU(S, V, c) { var v = V / c.n; return c.n * (-c.a / v + c.cv * vdwT(S, V, c)); }
+  function vdwF(T, V, c) { var v = V / c.n; return c.n * (c.cv * T - c.a / v - T * (c.sref + c.cv * LN(T / c.Tref) + R * LN((v - c.b) / (c.vref - c.b)))); }
+  function vdwP(T, V, c) { var v = V / c.n; return R * T / (v - c.b) - c.a / (v * v); }
+
+  var RAD = { ar: 7.566e-16 };
+  function radU(S, V) { return POW(0.75, 4 / 3) * POW(S, 4 / 3) / POW(RAD.ar * V, 1 / 3); }
+  function radT(S, V) { return (4 / 3) * POW(0.75, 4 / 3) * POW(S, 1 / 3) / POW(RAD.ar * V, 1 / 3); }
+  function radF(T, V) { return -RAD.ar * V * POW(T, 4) / 3; }
+  function radH(S, p) { return POW(3, 0.25) * S * POW(p, 0.25) / POW(RAD.ar, 0.25); }
+
+  var PM = { C: 1, Cc: 0.08, Tref: 10, Sref: 0 };
+  PM.Uref = PM.C * PM.Tref;
+  function pmU(S, M) { return PM.Uref * EXP((S - PM.Sref) / PM.C + M * M / (2 * PM.Cc * PM.C)); }
+  function pmF(T, M) { return PM.C * T - T * (PM.Sref + PM.C * LN(T / PM.Tref)) + T * M * M / (2 * PM.Cc); }
+  function pmG(T, B) { return PM.C * T - T * (PM.Sref + PM.C * LN(T / PM.Tref)) - PM.Cc * B * B / (2 * T); }
+
+  /* ---------- Formato ---------- */
+  var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  function fmt(v, d) {
+    d = d || 4;
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    if (v === 0) return "0";
+    var a = Math.abs(v), s;
+    if (a >= 1e5 || a < 1e-3) {
+      var e = Math.floor(Math.log10(a)), m = v / POW(10, e);
+      if (Math.abs(+m.toFixed(d - 1)) >= 10) { e += 1; m /= 10; }
+      s = (+m.toFixed(d - 1)).toString() + "×10" + String(e).split("").map(function (ch) { return SUP[ch]; }).join("");
+    } else {
+      s = (+v.toPrecision(d)).toString();
+    }
+    return s.replace("-", "−");
+  }
+  function q(v, u, d) { return fmt(v, d) + (u ? "&nbsp;" + u : ""); }
+
+  /* ---------- Sistemas y pasos ----------
+     Cada paso: f(x,P), fp(x,P), fpp(x,P); Π = df/dx; psi(Π,P) cerrada (o null);
+     dom: dominio de x para el mínimo numérico; piR(P) o xR(P): rango de interés;
+     xu/eu/pu: unidades de despliegue. */
+  var I = function (s) { return "<i>" + s + "</i>"; };
+  var cvState = 1.5 * R;
+  function gc() { return gasPar(cvState); }
+
+  var LBL = {
+    S: { f: 1, u: "J/K" }, VL: { f: 1e3, u: "L" }, Vm: { f: 1, u: "m³" }, n: { f: 1, u: "mol" }, M: { f: 1, u: "J/T" },
+    kJ: { f: 1e-3, u: "kJ" }, J: { f: 1, u: "J" }, uJK: { f: 1e6, u: "μJ/K" }
+  };
+
+  var SYS = {
+    gas: {
+      name: "Gas ideal",
+      hint: function () { var c = gc(); return "Valores: <i>n</i> = 1 mol, <i>T</i><sub>ref</sub> = 300 K, <i>p</i><sub>ref</sub> = 1 atm, <i>v</i><sub>ref</sub> = <i>RT</i><sub>ref</sub>/<i>p</i><sub>ref</sub> = " + fmt(c.vref * 1e3) + " L/mol y <i>s</i><sub>ref</sub> = 0 (la constante es arbitraria)."; },
+      steps: {
+        F: {
+          lab: "<i>U</i> → <i>F</i>", xs: "S", xl: LBL.S, el: LBL.kJ,
+          desc: "<i>f</i> = <i>U</i>(<i>S</i>, <i>V</i>, <i>n</i>) como función de <i>x</i> = <i>S</i>, con <i>V</i> y <i>n</i> fijos. Su pendiente es Π = (∂<i>U</i>/∂<i>S</i>)<sub><i>V</i>,<i>n</i></sub> = <i>T</i>, y ψ = <i>U</i> − <i>TS</i> = <i>F</i>(<i>T</i>, <i>V</i>, <i>n</i>).",
+          fixed: [{ k: "V", lab: "Volumen <i>V</i>", u: "L", f: 1e3, min: 5, max: 100, step: 0.1, def: 24.6 }],
+          f: function (x, P) { return gasU(x, P.V, 1, gc()); },
+          fp: function (x, P) { return gasU(x, P.V, 1, gc()) / gc().cv; },
+          fpp: function (x, P) { var c = gc(); return gasU(x, P.V, 1, c) / (c.cv * c.cv); },
+          fppTxt: "(∂²<i>U</i>/∂<i>S</i>²)<sub><i>V</i>,<i>n</i></sub> = <i>T</i>/<i>C<sub>V</sub></i> (17)", fppU: "K²/J",
+          psi: function (Pi, P) { return gasF(Pi, P.V, 1, gc()); }, psiEq: "(22)",
+          dom: { t: "lin", a: -400, b: 400 },
+          piR: function () { return [100, 700]; },
+          pi: { name: "<i>T</i>", show: function (Pi) { return "Π = <i>T</i> = " + q(Pi, "K"); } },
+          psiName: "ψ = <i>F</i>(<i>T</i>)", fName: "<i>U</i>(<i>S</i>)", piAxis: "<i>T</i> (K)"
+        },
+        H: {
+          lab: "<i>U</i> → <i>H</i>", xs: "V", xl: LBL.VL, el: LBL.kJ,
+          desc: "<i>f</i> = <i>U</i>(<i>S</i>, <i>V</i>, <i>n</i>) como función de <i>x</i> = <i>V</i>, con <i>S</i> y <i>n</i> fijos. Su pendiente es Π = (∂<i>U</i>/∂<i>V</i>)<sub><i>S</i>,<i>n</i></sub> = −<i>p</i>, así que ψ = <i>U</i> − Π<i>V</i> = <i>U</i> + <i>pV</i> = <i>H</i>(<i>S</i>, <i>p</i>, <i>n</i>).",
+          fixed: [{ k: "S", lab: "Entropía <i>S</i>", u: "J/K", f: 1, min: -10, max: 20, step: 0.1, def: 0 }],
+          f: function (x, P) { return gasU(P.S, x, 1, gc()); },
+          fp: function (x, P) { var c = gc(); return -(R / c.cv) * gasU(P.S, x, 1, c) / x; },
+          fpp: function (x, P) { var c = gc(); return (R / c.cv) * (1 + R / c.cv) * gasU(P.S, x, 1, c) / (x * x); },
+          fppTxt: "(∂²<i>U</i>/∂<i>V</i>²)<sub><i>S</i>,<i>n</i></sub> = 1/(<i>V</i>κ<sub><i>S</i></sub>) (nota 4)", fppU: "Pa/m³",
+          psi: function (Pi, P) { return gasH(P.S, -Pi, 1, gc()); }, psiEq: "(25)",
+          dom: { t: "log", a: 1e-7, b: 1e3 },
+          piR: function () { return [-500e3, -20e3]; },
+          pi: { name: "−<i>p</i>", show: function (Pi) { return "Π = −<i>p</i>, <i>p</i> = " + q(-Pi / 1e3, "kPa"); }, axf: -1e-3, axis: "<i>p</i> (kPa)" },
+          psiName: "ψ = <i>H</i>(<i>p</i>)", fName: "<i>U</i>(<i>V</i>)", piAxis: "<i>p</i> (kPa)", sign: true
+        },
+        G: {
+          lab: "<i>F</i> → <i>G</i>", xs: "V", xl: LBL.VL, el: LBL.kJ,
+          desc: "<i>f</i> = <i>F</i>(<i>T</i>, <i>V</i>, <i>n</i>) como función de <i>x</i> = <i>V</i>, con <i>T</i> y <i>n</i> fijos. Su pendiente es Π = (∂<i>F</i>/∂<i>V</i>)<sub><i>T</i>,<i>n</i></sub> = −<i>p</i>, y ψ = <i>F</i> + <i>pV</i> = <i>G</i>(<i>T</i>, <i>p</i>, <i>n</i>).",
+          fixed: [{ k: "T", lab: "Temperatura <i>T</i>", u: "K", f: 1, min: 100, max: 700, step: 1, def: 300 }],
+          f: function (x, P) { return gasF(P.T, x, 1, gc()); },
+          fp: function (x, P) { return -R * P.T / x; },
+          fpp: function (x, P) { return R * P.T / (x * x); },
+          fppTxt: "(∂²<i>F</i>/∂<i>V</i>²)<sub><i>T</i>,<i>n</i></sub> = 1/(<i>V</i>κ<sub><i>T</i></sub>) (18)", fppU: "Pa/m³",
+          psi: function (Pi, P) { return gasG(P.T, -Pi, 1, gc()); }, psiEq: "(24)",
+          dom: { t: "log", a: 1e-7, b: 1e3 },
+          piR: function () { return [-500e3, -20e3]; },
+          pi: { name: "−<i>p</i>", show: function (Pi) { return "Π = −<i>p</i>, <i>p</i> = " + q(-Pi / 1e3, "kPa"); }, axf: -1e-3 },
+          psiName: "ψ = <i>G</i>(<i>p</i>)", fName: "<i>F</i>(<i>V</i>)", piAxis: "<i>p</i> (kPa)", sign: true
+        },
+        O: {
+          lab: "<i>F</i> → Ω", xs: "n", xl: LBL.n, el: LBL.kJ,
+          desc: "<i>f</i> = <i>F</i>(<i>T</i>, <i>V</i>, <i>n</i>) como función de <i>x</i> = <i>n</i>, con <i>T</i> y <i>V</i> fijos. Su pendiente es Π = (∂<i>F</i>/∂<i>n</i>)<sub><i>T</i>,<i>V</i></sub> = μ, y ψ = <i>F</i> − μ<i>n</i> = Ω(<i>T</i>, <i>V</i>, μ).",
+          fixed: [{ k: "T", lab: "Temperatura <i>T</i>", u: "K", f: 1, min: 100, max: 700, step: 1, def: 300 },
+                  { k: "V", lab: "Volumen <i>V</i>", u: "L", f: 1e3, min: 5, max: 100, step: 0.1, def: 24.6 }],
+          f: function (x, P) { return gasF(P.T, P.V, x, gc()); },
+          fp: function (x, P) { return gasMu(P.T, P.V, x, gc()); },
+          fpp: function (x, P) { return R * P.T / x; },
+          fppTxt: "(∂²<i>F</i>/∂<i>n</i>²)<sub><i>T</i>,<i>V</i></sub> = (∂μ/∂<i>n</i>)<sub><i>T</i>,<i>V</i></sub> (nota 4)", fppU: "J/mol²",
+          psi: function (Pi, P) { return gasO(P.T, P.V, Pi, gc()); }, psiEq: "(26)",
+          dom: { t: "log", a: 1e-9, b: 1e4 },
+          xR: function () { return [0.2, 3]; },
+          pi: { name: "μ", show: function (Pi) { return "Π = μ = " + q(Pi / 1e3, "kJ/mol"); }, axf: 1e-3 },
+          psiName: "ψ = Ω(μ)", fName: "<i>F</i>(<i>n</i>)", piAxis: "μ (kJ/mol)"
+        }
+      }
+    },
+    vdw: {
+      name: "Van der Waals",
+      hint: function () { return "Argón: <i>a</i> = 0.1355 Pa·m⁶/mol², <i>b</i> = 3.20×10⁻⁵ m³/mol, <i>c<sub>v</sub></i> = 3<i>R</i>/2; <i>n</i> = 1 mol, <i>T</i><sub>ref</sub> = 300 K, <i>v</i><sub>ref</sub> = " + fmt(VDW.vref * 1e3) + " L/mol, <i>s</i><sub>ref</sub> = 0. Temperatura crítica <i>T<sub>c</sub></i> = 8<i>a</i>/(27<i>Rb</i>) = " + q(VDW.Tc, "K") + "."; },
+      steps: {
+        F: {
+          lab: "<i>U</i> → <i>F</i>", xs: "S", xl: LBL.S, el: LBL.kJ,
+          desc: "<i>f</i> = <i>U</i>(<i>S</i>, <i>V</i>, <i>n</i>) como función de <i>x</i> = <i>S</i>, con <i>V</i> y <i>n</i> fijos. Su pendiente es Π = <i>T</i>, y ψ = <i>U</i> − <i>TS</i> = <i>F</i>(<i>T</i>, <i>V</i>, <i>n</i>).",
+          fixed: [{ k: "V", lab: "Volumen <i>V</i>", u: "L", f: 1e3, min: 0.1, max: 5, step: 0.01, def: 1 }],
+          f: function (x, P) { return vdwU(x, P.V, VDW); },
+          fp: function (x, P) { return vdwT(x, P.V, VDW); },
+          fpp: function (x, P) { return vdwT(x, P.V, VDW) / VDW.cv; },
+          fppTxt: "(∂²<i>U</i>/∂<i>S</i>²)<sub><i>V</i>,<i>n</i></sub> = <i>T</i>/<i>C<sub>V</sub></i> (17)", fppU: "K²/J",
+          psi: function (Pi, P) { return vdwF(Pi, P.V, VDW); }, psiEq: null, psiHidden: true,
+          dom: { t: "lin", a: -400, b: 400 },
+          piR: function () { return [100, 700]; },
+          pi: { name: "<i>T</i>", show: function (Pi) { return "Π = <i>T</i> = " + q(Pi, "K"); } },
+          psiName: "ψ = <i>F</i>(<i>T</i>)", fName: "<i>U</i>(<i>S</i>)", piAxis: "<i>T</i> (K)"
+        },
+        G: {
+          lab: "<i>F</i> → <i>G</i>", xs: "V", xl: LBL.VL, el: LBL.kJ,
+          desc: "<i>f</i> = <i>F</i>(<i>T</i>, <i>V</i>, <i>n</i>) como función de <i>x</i> = <i>V</i>, con <i>T</i> y <i>n</i> fijos. Su pendiente es Π = −<i>p</i>, y ψ = <i>F</i> + <i>pV</i> = <i>G</i>(<i>T</i>, <i>p</i>, <i>n</i>).",
+          fixed: [{ k: "T", lab: "Temperatura <i>T</i>", u: "K", f: 1, min: 100, max: 600, step: 1, def: 300 }],
+          f: function (x, P) { return vdwF(P.T, x, VDW); },
+          fp: function (x, P) { return -vdwP(P.T, x, VDW); },
+          fpp: function (x, P) { var v = x / VDW.n; return (R * P.T / ((v - VDW.b) * (v - VDW.b)) - 2 * VDW.a / (v * v * v)) / VDW.n; },
+          fppTxt: "(∂²<i>F</i>/∂<i>V</i>²)<sub><i>T</i>,<i>n</i></sub> = 1/(<i>V</i>κ<sub><i>T</i></sub>) (18)", fppU: "Pa/m³",
+          psi: null,
+          dom: { t: "logb", a: 1e-9, b: 1e3, off: VDW.n * VDW.b },
+          xR: function () { return [1e-4, 2e-3]; },
+          valid: function (P) {
+            if (P.T > VDW.Tc) return { ok: true };
+            return { ok: false, msg: "Para <i>T</i> &lt; <i>T<sub>c</sub></i> = " + q(VDW.Tc, "K") + " hay volúmenes con (∂<i>p</i>/∂<i>V</i>)<sub><i>T</i></sub> &gt; 0, es decir κ<sub><i>T</i></sub> &lt; 0, donde <i>d</i>²<i>F</i>/<i>dV</i>² &lt; 0 (en naranja en la gráfica). Ahí la inversión falla, y la herramienta no calcula <i>G</i>. El gas puede separarse en dos fases: ver las Clases 33 y 34." };
+          },
+          pi: { name: "−<i>p</i>", show: function (Pi) { return "Π = −<i>p</i>, <i>p</i> = " + q(-Pi / 1e6, "MPa"); }, axf: -1e-6 },
+          psiName: "ψ = <i>G</i>(<i>p</i>)", fName: "<i>F</i>(<i>V</i>)", piAxis: "<i>p</i> (MPa)", sign: true
+        }
+      }
+    },
+    rad: {
+      name: "Radiación electromagnética",
+      hint: function () { return "Constante de radiación <i>a</i><sub>r</sub> = 7.566×10⁻¹⁶ J/(m³ K⁴). No hay número de moles: el estado está dado por (<i>U</i>, <i>V</i>), y μ = 0."; },
+      steps: {
+        F: {
+          lab: "<i>U</i> → <i>F</i>", xs: "S", xl: LBL.uJK, el: LBL.J,
+          desc: "<i>f</i> = <i>U</i>(<i>S</i>, <i>V</i>) como función de <i>x</i> = <i>S</i>, con <i>V</i> fijo. Su pendiente es Π = <i>T</i>, y ψ = <i>U</i> − <i>TS</i> = <i>F</i>(<i>T</i>, <i>V</i>).",
+          fixed: [{ k: "V", lab: "Volumen <i>V</i>", u: "m³", f: 1, min: 0.1, max: 2, step: 0.01, def: 1 }],
+          f: function (x, P) { return radU(x, P.V); },
+          fp: function (x, P) { return radT(x, P.V); },
+          fpp: function (x, P) { return radT(x, P.V) / (3 * x); },
+          fppTxt: "(∂²<i>U</i>/∂<i>S</i>²)<sub><i>V</i></sub> = <i>T</i>/<i>C<sub>V</sub></i> (17)", fppU: "K²/J",
+          psi: function (Pi, P) { return radF(Pi, P.V); }, psiEq: null,
+          dom: { t: "log", a: 1e-14, b: 10 },
+          piR: function () { return [1000, 6000]; },
+          pi: { name: "<i>T</i>", show: function (Pi) { return "Π = <i>T</i> = " + q(Pi, "K"); } },
+          psiName: "ψ = <i>F</i>(<i>T</i>)", fName: "<i>U</i>(<i>S</i>)", piAxis: "<i>T</i> (K)"
+        },
+        H: {
+          lab: "<i>U</i> → <i>H</i>", xs: "V", xl: LBL.Vm, el: LBL.J,
+          desc: "<i>f</i> = <i>U</i>(<i>S</i>, <i>V</i>) como función de <i>x</i> = <i>V</i>, con <i>S</i> fija. Su pendiente es Π = −<i>p</i>, y ψ = <i>U</i> + <i>pV</i> = <i>H</i>(<i>S</i>, <i>p</i>).",
+          fixed: [{ k: "S", lab: "Entropía <i>S</i>", u: "μJ/K", f: 1e6, min: 5, max: 100, step: 0.5, def: 27 }],
+          f: function (x, P) { return radU(P.S, x); },
+          fp: function (x, P) { return -radU(P.S, x) / (3 * x); },
+          fpp: function (x, P) { return (4 / 9) * radU(P.S, x) / (x * x); },
+          fppTxt: "(∂²<i>U</i>/∂<i>V</i>²)<sub><i>S</i></sub> = 1/(<i>V</i>κ<sub><i>S</i></sub>) (nota 4)", fppU: "Pa/m³",
+          psi: function (Pi, P) { return radH(P.S, -Pi); }, psiEq: null,
+          dom: { t: "log", a: 1e-6, b: 1e4 },
+          xR: function () { return [0.2, 2]; },
+          pi: { name: "−<i>p</i>", show: function (Pi) { return "Π = −<i>p</i>, <i>p</i> = " + q(-Pi * 1e3, "mPa"); }, axf: -1e3 },
+          psiName: "ψ = <i>H</i>(<i>p</i>)", fName: "<i>U</i>(<i>V</i>)", piAxis: "<i>p</i> (mPa)", sign: true
+        },
+        G: {
+          lab: "<i>F</i> → <i>G</i>", xs: "V", xl: LBL.Vm, el: LBL.J,
+          desc: "<i>f</i> = <i>F</i>(<i>T</i>, <i>V</i>) como función de <i>x</i> = <i>V</i>, con <i>T</i> fija. Su pendiente sería Π = −<i>p</i>, y ψ = <i>F</i> + <i>pV</i> = <i>G</i>.",
+          fixed: [{ k: "T", lab: "Temperatura <i>T</i>", u: "K", f: 1, min: 1000, max: 6000, step: 10, def: 3000 }],
+          f: function (x, P) { return radF(P.T, x); },
+          fp: function (x, P) { return -RAD.ar * POW(P.T, 4) / 3; },
+          fpp: function () { return 0; },
+          linear: true,
+          dom: { t: "log", a: 1e-6, b: 1e4 },
+          piR: function (P) { var p = RAD.ar * POW(P.T, 4) / 3; return [-2 * p, 0]; },
+          xwin: [0, 2.2],
+          pi: { name: "−<i>p</i>", show: function (Pi) { return "Π = " + q(Pi * 1e3, "mPa"); }, axf: 1e3 },
+          psiName: "ψ", fName: "<i>F</i>(<i>V</i>)", piAxis: "Π (mPa)"
+        }
+      }
+    },
+    pm: {
+      name: "Paramagneto ideal",
+      hint: function () { return "<i>V</i> y <i>n</i> fijos; el trabajo es <i>B</i><sub>0</sub> <i>d</i>𝓜 (Clase 22). Valores ilustrativos: <i>C</i><sub>𝓜</sub> = 1 J/K, 𝒞 = 0.08 J·K/T², <i>T</i><sub>ref</sub> = 10 K, <i>S</i><sub>ref</sub> = 0. El modelo viola la tercera ley (<i>S</i> → −∞ cuando <i>T</i> → 0): vale a temperaturas no muy bajas."; },
+      steps: {
+        F: {
+          lab: "<i>U</i> → <i>F</i>", xs: "S", xl: LBL.S, el: LBL.J,
+          desc: "<i>f</i> = <i>U</i>(<i>S</i>, 𝓜) como función de <i>x</i> = <i>S</i>, con 𝓜 fijo. Su pendiente es Π = <i>T</i>, y ψ = <i>U</i> − <i>TS</i> = <i>F</i>(<i>T</i>, 𝓜).",
+          fixed: [{ k: "M", lab: "Momento magnético 𝓜", u: "J/T", f: 1, min: -0.05, max: 0.05, step: 0.001, def: 0.02 }],
+          f: function (x, P) { return pmU(x, P.M); },
+          fp: function (x, P) { return pmU(x, P.M) / PM.C; },
+          fpp: function (x, P) { return pmU(x, P.M) / (PM.C * PM.C); },
+          fppTxt: "(∂²<i>U</i>/∂<i>S</i>²)<sub>𝓜</sub> = <i>T</i>/<i>C</i><sub>𝓜</sub>", fppU: "K²/J",
+          psi: function (Pi, P) { return pmF(Pi, P.M); }, psiEq: null,
+          dom: { t: "lin", a: -40, b: 40 },
+          piR: function () { return [2, 30]; },
+          pi: { name: "<i>T</i>", show: function (Pi) { return "Π = <i>T</i> = " + q(Pi, "K"); } },
+          psiName: "ψ = <i>F</i>(<i>T</i>)", fName: "<i>U</i>(<i>S</i>)", piAxis: "<i>T</i> (K)"
+        },
+        U2: {
+          lab: "<i>U</i> → <i>U</i> − <i>B</i><sub>0</sub>𝓜", xs: "𝓜", xl: LBL.M, el: LBL.J,
+          desc: "<i>f</i> = <i>U</i>(<i>S</i>, 𝓜) como función de <i>x</i> = 𝓜, con <i>S</i> fija. Su pendiente es Π = (∂<i>U</i>/∂𝓜)<sub><i>S</i></sub> = <i>B</i><sub>0</sub>, y ψ = <i>U</i> − <i>B</i><sub>0</sub>𝓜, en las variables <i>S</i> y <i>B</i><sub>0</sub>.",
+          fixed: [{ k: "S", lab: "Entropía <i>S</i>", u: "J/K", f: 1, min: -1.5, max: 1, step: 0.01, def: 0 }],
+          f: function (x, P) { return pmU(P.S, x); },
+          fp: function (x, P) { return pmU(P.S, x) * x / (PM.Cc * PM.C); },
+          fpp: function (x, P) { var k = PM.Cc * PM.C; return pmU(P.S, x) / k * (1 + x * x / k); },
+          fppTxt: "(∂²<i>U</i>/∂𝓜²)<sub><i>S</i></sub>", fppU: "T²/J",
+          psi: null,
+          dom: { t: "lin", a: -3, b: 3 },
+          piR: function () { return [-5, 5]; },
+          pi: { name: "<i>B</i><sub>0</sub>", show: function (Pi) { return "Π = <i>B</i><sub>0</sub> = " + q(Pi, "T"); } },
+          psiName: "ψ = <i>U</i> − <i>B</i><sub>0</sub>𝓜", fName: "<i>U</i>(𝓜)", piAxis: "<i>B</i><sub>0</sub> (T)", pi0: 750, msign: true
+        },
+        G: {
+          lab: "<i>F</i> → <i>F</i> − <i>B</i><sub>0</sub>𝓜", xs: "𝓜", xl: LBL.M, el: LBL.J,
+          desc: "<i>f</i> = <i>F</i>(<i>T</i>, 𝓜) como función de <i>x</i> = 𝓜, con <i>T</i> fija. Su pendiente es Π = (∂<i>F</i>/∂𝓜)<sub><i>T</i></sub> = <i>B</i><sub>0</sub>, y ψ = <i>F</i> − <i>B</i><sub>0</sub>𝓜, en las variables <i>T</i> y <i>B</i><sub>0</sub>.",
+          fixed: [{ k: "T", lab: "Temperatura <i>T</i>", u: "K", f: 1, min: 2, max: 30, step: 0.1, def: 10 }],
+          f: function (x, P) { return pmF(P.T, x); },
+          fp: function (x, P) { return P.T * x / PM.Cc; },
+          fpp: function (x, P) { return P.T / PM.Cc; },
+          fppTxt: "(∂²<i>F</i>/∂𝓜²)<sub><i>T</i></sub> = <i>T</i>/𝒞", fppU: "T²/J",
+          psi: function (Pi, P) { return pmG(P.T, Pi); }, psiEq: null,
+          dom: { t: "lin", a: -3, b: 3 },
+          piR: function () { return [-5, 5]; },
+          pi: { name: "<i>B</i><sub>0</sub>", show: function (Pi) { return "Π = <i>B</i><sub>0</sub> = " + q(Pi, "T"); } },
+          psiName: "ψ = <i>F</i> − <i>B</i><sub>0</sub>𝓜", fName: "<i>F</i>(𝓜)", piAxis: "<i>B</i><sub>0</sub> (T)", pi0: 750, msign: true, curie: true
+        }
+      }
+    }
+  };
+  var ORDER = { gas: ["F", "H", "G", "O"], vdw: ["F", "G"], rad: ["F", "H", "G"], pm: ["F", "U2", "G"] };
+
+  /* ---------- Numérica ---------- */
+  function tmap(dom) {
+    if (dom.t === "lin") return { to: function (x) { return x; }, from: function (u) { return u; }, a: dom.a, b: dom.b };
+    if (dom.t === "log") return { to: function (x) { return LN(x); }, from: function (u) { return EXP(u); }, a: LN(dom.a), b: LN(dom.b) };
+    var o = dom.off; // logb: x = off + e^u
+    return { to: function (x) { return LN(x - o); }, from: function (u) { return o + EXP(u); }, a: LN(dom.a), b: LN(dom.b) };
+  }
+  // x(Π): biseccion de f'(x) = Π (f' creciente)
+  function xOf(st, P, Pi) {
+    var m = tmap(st.dom), a = m.a, b = m.b;
+    var ga = st.fp(m.from(a), P) - Pi, gb = st.fp(m.from(b), P) - Pi;
+    if (!(ga < 0 && gb > 0)) return null;
+    for (var i = 0; i < 200; i++) {
+      var c = 0.5 * (a + b), gc_ = st.fp(m.from(c), P) - Pi;
+      if (gc_ < 0) a = c; else b = c;
+    }
+    return m.from(0.5 * (a + b));
+  }
+  // minimo numerico de f(x) - Π x: barrido + seccion aurea
+  function numMin(st, P, Pi) {
+    var m = tmap(st.dom), N = 4000, best = Infinity, ib = -1, h = (m.b - m.a) / N;
+    function g(u) { var x = m.from(u); return st.f(x, P) - Pi * x; }
+    for (var i = 0; i <= N; i++) { var val = g(m.a + i * h); if (val < best) { best = val; ib = i; } }
+    var lo = m.a + Math.max(0, ib - 1) * h, hi = m.a + Math.min(N, ib + 1) * h, r = 0.6180339887498949;
+    var c = hi - r * (hi - lo), d = lo + r * (hi - lo), gcv = g(c), gdv = g(d);
+    for (var k = 0; k < 120; k++) {
+      if (gcv < gdv) { hi = d; d = c; gdv = gcv; c = hi - r * (hi - lo); gcv = g(c); }
+      else { lo = c; c = d; gcv = gdv; d = lo + r * (hi - lo); gdv = g(d); }
+    }
+    var u = 0.5 * (lo + hi);
+    return { x: m.from(u), val: g(u), edge: ib === 0 || ib === N };
+  }
+  function psiAt(st, P, Pi) {
+    if (st.psi) return st.psi(Pi, P);
+    return numMin(st, P, Pi).val;
+  }
+  function piRange(st, P) {
+    if (st.piR) return st.piR(P);
+    var xr = st.xR(P); return [st.fp(xr[0], P), st.fp(xr[1], P)];
+  }
+  function compute(sid, kid, P, Pi) {
+    var st = SYS[sid].steps[kid];
+    if (st.linear) {
+      var slope = st.fp(1, P);
+      return { ok: false, linear: true, slope: slope, Pi: Pi, mn: numMin(st, P, Pi) };
+    }
+    if (st.valid) { var v = st.valid(P); if (!v.ok) return { ok: false, msg: v.msg }; }
+    var x = xOf(st, P, Pi);
+    if (x === null) return { ok: false, msg: "Fuera del intervalo." };
+    var mn = numMin(st, P, Pi);
+    var pr = piRange(st, P), h = 1e-4 * Math.abs(pr[1] - pr[0]);
+    var dpsi = (psiAt(st, P, Pi + h) - psiAt(st, P, Pi - h)) / (2 * h);
+    return {
+      ok: true, x: x, f: st.f(x, P), Pi: Pi, psiTan: st.f(x, P) - Pi * x,
+      psiC: st.psi ? st.psi(Pi, P) : null, psiNum: mn.val, xNum: mn.x, fpp: st.fpp(x, P), dpsi: dpsi
+    };
+  }
+  // f(x) = max_Π [ψ(Π) + Π x], sobre el rango de Π de la herramienta extendido
+  function maxForm(sid, kid, P, x) {
+    var st = SYS[sid].steps[kid], pr = piRange(st, P), w = pr[1] - pr[0], best = -Infinity, N = 2000;
+    for (var i = 0; i <= N; i++) { var Pi = pr[0] - w + 3 * w * i / N, val = psiAt(st, P, Pi) + Pi * x; if (isFinite(val) && val > best) best = val; }
+    return best;
+  }
+
+  window.Legendre = {
+    SYS: SYS, ORDER: ORDER, compute: compute, numMin: numMin, xOf: xOf, maxForm: maxForm, piRange: piRange,
+    phys: { R: R, gasPar: gasPar, gasU: gasU, gasF: gasF, gasMu: gasMu, gasG: gasG, gasH: gasH, gasO: gasO,
+            VDW: VDW, vdwU: vdwU, vdwF: vdwF, vdwP: vdwP, vdwT: vdwT, RAD: RAD, radU: radU, radT: radT, radF: radF, radH: radH,
+            PM: PM, pmU: pmU, pmF: pmF, pmG: pmG },
+    setCv: function (k) { cvState = k * R / 2; }
+  };
+
+  /* ---------- Interfaz ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { sys: "gas", step: "F", P: {}, pi: 500, x2: 250, env: false };
+
+  function step() { return SYS[st.sys].steps[st.step]; }
+  function seg(el, items, cur, onpick) {
+    el.innerHTML = items.map(function (it) { return '<button data-k="' + it[0] + '" aria-pressed="' + (it[0] === cur) + '">' + it[1] + "</button>"; }).join("");
+    Array.prototype.forEach.call(el.querySelectorAll("button"), function (b) { b.addEventListener("click", function () { onpick(b.getAttribute("data-k")); }); });
+  }
+  function buildSys() {
+    seg($("sysseg"), Object.keys(SYS).map(function (k) { return [k, SYS[k].name]; }), st.sys, function (k) { st.sys = k; st.step = ORDER[k][0]; buildSys(); });
+    $("cvrow").hidden = st.sys !== "gas";
+    $("syshint").innerHTML = SYS[st.sys].hint();
+    buildStep();
+  }
+  function buildStep() {
+    seg($("stepseg"), ORDER[st.sys].map(function (k) { return [k, SYS[st.sys].steps[k].lab]; }), st.step, function (k) { st.step = k; buildStep(); });
+    var s = step();
+    $("desc").innerHTML = s.desc;
+    st.P = {};
+    $("fixed").innerHTML = s.fixed.map(function (fx) {
+      st.P[fx.k] = fx.def / fx.f;
+      return '<div class="sl"><label for="s-' + fx.k + '">' + fx.lab + '</label><output id="o-' + fx.k + '"></output><input type="range" id="s-' + fx.k + '" min="' + fx.min + '" max="' + fx.max + '" step="' + fx.step + '" value="' + fx.def + '"></div>';
+    }).join("");
+    s.fixed.forEach(function (fx) {
+      $("s-" + fx.k).addEventListener("input", function () { st.P[fx.k] = +this.value / fx.f; render(); });
+    });
+    st.pi = s.pi0 || 500; $("s-pi").value = st.pi; st.x2 = 250; $("s-x2").value = 250;
+    render();
+  }
+  function curPi() { var pr = piRange(step(), st.P); return pr[0] + (pr[1] - pr[0]) * st.pi / 1000; }
+
+  // ventana de la grafica
+  function windowOf(s, P) {
+    var xa, xb;
+    if (s.xwin) { xa = s.xwin[0]; xb = s.xwin[1]; }
+    else if (s.xR) { var xr = s.xR(P); xa = xr[0]; xb = xr[1]; }
+    else { var pr = s.piR(P); xa = xOf(s, P, pr[0]); xb = xOf(s, P, pr[1]); }
+    if (s.valid && !s.valid(P).ok) { xa = 1e-4; xb = 2e-3; }
+    var lo = Math.min(xa, xb), hi = Math.max(xa, xb), pad = 0.12 * (hi - lo);
+    var X1 = Math.min(0, lo - pad), X2 = Math.max(0, hi + pad);
+    var m = tmap(s.dom), dlo = m.from(m.a);
+    var c1 = Math.max(lo - pad, dlo * 1.0000001, X1);
+    if (s.dom.t !== "lin") c1 = Math.max(c1, s.dom.off ? s.dom.off * 1.3 : 0.25 * lo);
+    return { X1: X1, X2: X2, lo: lo, hi: hi, c1: c1 };
+  }
+  function yRange(s, P, W, ok) {
+    var ys = [], i, x;
+    for (i = 0; i <= 200; i++) { x = W.lo + (W.hi - W.lo) * i / 200; ys.push(s.f(x, P)); }
+    var yl = [];
+    if (ok && !s.linear) {
+      var pr = piRange(s, P);
+      for (i = 0; i <= 20; i++) { var Pi = pr[0] + (pr[1] - pr[0]) * i / 20, xx = xOf(s, P, Pi); if (xx !== null) { ys.push(s.f(xx, P) - Pi * xx); yl.push(Pi * xx); } }
+    }
+    if (s.linear) ys.push(0);
+    ys = ys.filter(isFinite); yl = yl.filter(isFinite);
+    var a = Math.min.apply(null, ys), b = Math.max.apply(null, ys);
+    // la recta Π x entra en la ventana sólo si no la agranda demasiado
+    if (yl.length) { var a2 = Math.min(a, Math.min.apply(null, yl)), b2 = Math.max(b, Math.max.apply(null, yl)); if (b2 - a2 <= 2.5 * (b - a)) { a = a2; b = b2; } }
+    var p = 0.08 * (b - a || 1);
+    return [a - p, b + p];
+  }
+  function svgEl(id) { return $(id); }
+  function path(pts) { var d = "", pen = false; pts.forEach(function (p) { if (p && isFinite(p[0]) && isFinite(p[1])) { d += (pen ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); pen = true; } else pen = false; }); return d; }
+
+  function render() {
+    var s = step(), P = st.P, Pi = curPi();
+    s.fixed.forEach(function (fx) { $("o-" + fx.k).innerHTML = q(P[fx.k] * fx.f, fx.u); });
+    var r = compute(st.sys, st.step, P, Pi);
+    var invalid = !r.ok && !r.linear;
+    $("s-pi").disabled = invalid;
+    $("o-pi").innerHTML = invalid ? "—" : s.pi.show(Pi);
+    $("l-pi").innerHTML = "Pendiente Π";
+    $("t-main").innerHTML = "<i>f</i> = " + s.fName;
+    $("t-psi").innerHTML = s.linear || invalid ? "La transformada" : "La transformada " + s.psiName;
+
+    // grafica principal
+    var Wd = 400, Hd = 280, L = 12, Rm = 10, T = 10, B = 30;
+    var W = windowOf(s, P), Y = yRange(s, P, W, !invalid);
+    var sx = function (x) { return L + (x - W.X1) / (W.X2 - W.X1) * (Wd - L - Rm); };
+    var sy = function (y) { return T + (Y[1] - y) / (Y[1] - Y[0]) * (Hd - T - B); };
+    var g = [];
+    g.push('<defs><clipPath id="clp"><rect x="' + L + '" y="' + T + '" width="' + (Wd - L - Rm) + '" height="' + (Hd - T - B) + '"/></clipPath>' +
+      '<marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="tg"/></marker></defs>');
+    var x0 = sx(0);
+    g.push('<line class="ax" x1="' + x0 + '" y1="' + T + '" x2="' + x0 + '" y2="' + (Hd - B) + '"/>');
+    g.push('<line class="ax" x1="' + L + '" y1="' + (Hd - B) + '" x2="' + (Wd - Rm) + '" y2="' + (Hd - B) + '"/>');
+    g.push('<text x="' + (Wd - Rm) + '" y="' + (Hd - 8) + '" text-anchor="end">' + s.xs + " (" + s.xl.u + ")</text>");
+    g.push('<text x="' + (x0 + 4) + '" y="' + (T + 12) + '">' + "f (" + s.el.u + ")</text>");
+    g.push('<text x="' + Math.max(x0, L + 4) + '" y="' + (Hd - 14) + '" text-anchor="middle">0</text>');
+    var inner = [];
+    var pts = [], i, x;
+    for (i = 0; i <= 300; i++) { x = W.c1 + (W.X2 - W.c1) * i / 300; pts.push([sx(x), sy(s.f(x, P))]); }
+    if (invalid) {
+      // tramos no convexos en naranja
+      var good = [], bad = [];
+      for (i = 0; i <= 300; i++) { x = W.c1 + (W.X2 - W.c1) * i / 300; var cv = s.fpp(x, P) > 0; good.push(cv ? pts[i] : null); bad.push(cv ? null : pts[i]); }
+      inner.push('<path class="cf" d="' + path(good) + '"/>');
+      inner.push('<path class="cf bad" d="' + path(bad) + '"/>');
+    } else {
+      inner.push('<path class="cf' + (st.env ? " env" : "") + '" d="' + path(pts) + '"/>');
+    }
+    var msgs = [], lineOut = false, readout = "";
+    if (r.linear) {
+      inner.push('<line class="cl" x1="' + sx(W.X1) + '" y1="' + sy(Pi * W.X1) + '" x2="' + sx(W.X2) + '" y2="' + sy(Pi * W.X2) + '"/>');
+      g.push('<circle class="pg" cx="' + x0 + '" cy="' + sy(0) + '" r="4"/>');
+      readout = "Pendiente de <i>F</i>(<i>V</i>): −<i>p</i> = −<i>a</i><sub>r</sub><i>T</i>⁴/3 = <b>" + q(r.slope * 1e3, "mPa") + "</b> · Π = <b>" + q(Pi * 1e3, "mPa") + "</b>";
+      msgs.push(["warn", "A <i>T</i> fija, <i>F</i>(<i>V</i>) = −(<i>a</i><sub>r</sub><i>T</i>⁴/3) <i>V</i> es una recta: <i>d</i>²<i>F</i>/<i>dV</i>² = 0. La presión <i>a</i><sub>r</sub><i>T</i>⁴/3 no depende de <i>V</i>, así que no podemos despejar <i>V</i>(<i>T</i>, <i>p</i>) y la inversión falla."]);
+      var rel = Math.abs(Pi - r.slope) / Math.abs(r.slope);
+      if (rel < 0.01) msgs.push(["", "Con Π = −<i>p</i> la recta Π<i>V</i> es paralela a la gráfica y <i>f</i> − Π<i>V</i> = 0 para todo <i>V</i>: la única tangente es la propia recta, que pasa por el origen. Así <i>G</i> = <i>F</i> + <i>pV</i> = 0 en todos los estados, no es una función fundamental, y la forma de Euler da μ = 0."]);
+      else if (Pi < r.slope) msgs.push(["", "Con Π &lt; −<i>p</i>, <i>f</i> − Π<i>V</i> crece con <i>V</i>: su valor más bajo está en el borde <i>V</i> = 0, no en un punto de tangencia."]);
+      else msgs.push(["", "Con Π &gt; −<i>p</i>, <i>f</i> − Π<i>V</i> decrece sin límite al crecer <i>V</i>: no tiene mínimo."]);
+    } else if (invalid) {
+      msgs.push(["warn", r.msg]);
+    } else {
+      var xs = sx(r.x), fy = sy(r.f), ly = sy(Pi * r.x);
+      lineOut = ly < T || ly > Hd - B;
+      if (st.env) {
+        var pr = piRange(s, P);
+        for (i = 0; i <= 14; i++) {
+          var Pj = pr[0] + (pr[1] - pr[0]) * i / 14, xj = xOf(s, P, Pj); if (xj === null) continue;
+          var pj = s.f(xj, P) - Pj * xj;
+          inner.push('<line class="ce" x1="' + sx(W.X1) + '" y1="' + sy(pj + Pj * W.X1) + '" x2="' + sx(W.X2) + '" y2="' + sy(pj + Pj * W.X2) + '"/>');
+        }
+      } else {
+        inner.push('<line class="cl" x1="' + sx(W.X1) + '" y1="' + sy(Pi * W.X1) + '" x2="' + sx(W.X2) + '" y2="' + sy(Pi * W.X2) + '"/>');
+        inner.push('<line class="cg" x1="' + xs + '" y1="' + ly + '" x2="' + xs + '" y2="' + fy + '" marker-start="url(#ag)" marker-end="url(#ag)"/>');
+      }
+      var psv = r.psiTan;
+      inner.push('<line class="ct e1" x1="' + sx(W.X1) + '" y1="' + sy(psv + Pi * W.X1) + '" x2="' + sx(W.X2) + '" y2="' + sy(psv + Pi * W.X2) + '"/>');
+      // otro estado
+      var x2 = W.lo + (W.hi - W.lo) * st.x2 / 1000, f2 = s.f(x2, P);
+      if (!st.env) inner.push('<line class="cg2" x1="' + sx(x2) + '" y1="' + sy(Pi * x2) + '" x2="' + sx(x2) + '" y2="' + sy(f2) + '"/>');
+      else inner.push('<circle class="pg" cx="' + sx(x2) + '" cy="' + sy(f2) + '" r="3.5"/>');
+      g.push('<line class="gd e2" x1="' + xs + '" y1="' + fy + '" x2="' + xs + '" y2="' + (Hd - B) + '"/>');
+      g.push('<text x="' + xs + '" y="' + (Hd - 14) + '" text-anchor="middle" class="ti e2">x(Π)</text>');
+      g.push('<circle class="pt e1 e2" cx="' + xs + '" cy="' + fy + '" r="4"/>');
+      var iy = sy(psv);
+      if (iy >= T && iy <= Hd - B) {
+        g.push('<circle class="to e3" cx="' + x0 + '" cy="' + iy + '" r="4.5"/>');
+        var right = x0 < 0.15 * Wd, up = Pi > 0;
+        g.push('<text x="' + (x0 + (right ? 8 : -7)) + '" y="' + (right ? iy + (iy > Hd - B - 20 ? -8 : 16) : iy + (up ? -8 : 16)) + '" text-anchor="' + (right ? "start" : "end") + '" class="to e3">ψ(Π)</text>');
+      }
+      // lectura
+      var xf = s.xl.f, ef = s.el.f, span = W.hi - W.lo;
+      var sn = function (v) { return Math.abs(v) < 1e-6 * span ? 0 : v; };
+      var g2 = f2 - Pi * x2;
+      readout = s.pi.show(Pi) + " · <i>x</i>(Π): " + s.xs + " = <b>" + q(sn(r.x) * xf, s.xl.u) + "</b> · ψ(Π) = <b>" + q(r.psiTan * ef, s.el.u) + "</b> · <i>f</i>(<i>x</i>(Π)) = <b>" + q(r.f * ef, s.el.u) + "</b>";
+      if (!st.env) readout += "<br>Otro estado, " + s.xs + " = " + q(x2 * xf, s.xl.u) + ": <i>f</i> − Π<i>x</i> = " + q(g2 * ef, s.el.u) + " ≥ ψ(Π)";
+      else readout += "<br>En " + s.xs + " = " + q(x2 * xf, s.xl.u) + ": máx<sub>Π</sub>[ψ(Π) + Π<i>x</i>] = " + q(maxForm(st.sys, st.step, P, x2) * ef, s.el.u) + " = <i>f</i>(<i>x</i>)";
+      // mensajes
+      msgs.push(["", "Se cumple la hipótesis (14): " + s.fppTxt + " &gt; 0 en todo el intervalo (en <i>x</i>(Π) vale " + q(r.fpp, s.fppU) + "). Así Π = <i>df</i>/<i>dx</i> crece con <i>x</i>, cada pendiente toca la gráfica en un solo punto, y ψ(Π) es el mínimo de <i>f</i> − Π<i>x</i>."]);
+      if (s.sign) msgs.push(["", "Como Π = −<i>p</i>, la transformada es ψ = <i>f</i> − Π<i>V</i> = <i>f</i> + <i>pV</i>: el signo más de la definición viene del signo de la pendiente."]);
+      if (s.msign) msgs.push(["", "Aquí Π = <i>B</i><sub>0</sub>, sin signo menos, porque el trabajo magnético es <i>B</i><sub>0</sub> <i>d</i>𝓜: la transformada es ψ = <i>f</i> − <i>B</i><sub>0</sub>𝓜."]);
+    }
+    g.push('<g clip-path="url(#clp)">' + inner.join("") + "</g>");
+    svgEl("plot").innerHTML = g.join("");
+
+    // leyenda
+    var leg;
+    if (r.linear) leg = '<span class="lf">' + "<i>f</i> = " + s.fName + '</span><span class="ll">Π<i>x</i></span>';
+    else if (invalid) leg = '<span class="lf"><i>d</i>²<i>f</i>/<i>dx</i>² &gt; 0</span><span class="lb"><i>d</i>²<i>f</i>/<i>dx</i>² &lt; 0</span>';
+    else if (st.env) leg = '<span class="lfd"><i>f</i> (envolvente)</span><span class="le">tangentes</span><span class="lt">tangente de pendiente Π; corta <i>x</i> = 0 en ψ(Π)</span>';
+    else leg = '<span class="lf"><i>f</i></span><span class="ll">Π<i>x</i>' + (lineOut ? " (fuera de la gráfica)" : "") + '</span><span class="lt">tangente de pendiente Π; corta <i>x</i> = 0 en ψ(Π)</span><span class="lg">distancia vertical <i>f</i> − Π<i>x</i> (mínima en <i>x</i>(Π), igual a ψ(Π))</span><span class="lg2">la misma distancia en otro estado (mayor)</span>';
+    $("leg").innerHTML = leg;
+    $("x2wrap").hidden = !r.ok;
+    if (r.ok) {
+      var x2v = W.lo + (W.hi - W.lo) * st.x2 / 1000;
+      $("l-x2").innerHTML = st.env ? "Punto de la envolvente" : "Otro estado";
+      $("o-x2").innerHTML = s.xs + " = " + q(x2v * s.xl.f, s.xl.u);
+    }
+
+    // grafica de ψ: la imagen en espejo (transformada inversa)
+    var pg = [], PW = 400, PH = 280, pl = 12, prr = 10, pt = 10, pb = 30;
+    if (r.ok) {
+      var prg = piRange(s, P), af = s.pi.axf || 1, ps = [], fx = [], k;
+      for (k = 0; k <= 80; k++) {
+        var Pk = prg[0] + (prg[1] - prg[0]) * k / 80; ps.push([Pk, psiAt(s, P, Pk)]);
+        var xk = xOf(s, P, Pk); if (xk !== null) fx.push(s.f(xk, P));
+      }
+      var ax = ps.map(function (p) { return p[0] * af; }), ay = ps.map(function (p) { return p[1]; }).concat(fx).filter(isFinite);
+      var xlo = Math.min.apply(null, ax), xhi = Math.max.apply(null, ax), xpad = 0.08 * (xhi - xlo);
+      var xa1 = Math.min(0, xlo - xpad), xa2 = Math.max(0, xhi + xpad);
+      var ya1 = Math.min.apply(null, ay), ya2 = Math.max.apply(null, ay), yp = 0.08 * (ya2 - ya1 || 1);
+      ya1 -= yp; ya2 += yp;
+      var px = function (v) { return pl + (v - xa1) / (xa2 - xa1) * (PW - pl - prr); };
+      var py = function (v) { return pt + (ya2 - v) / (ya2 - ya1) * (PH - pt - pb); };
+      var p0 = px(0);
+      pg.push('<defs><clipPath id="clp2"><rect x="' + pl + '" y="' + pt + '" width="' + (PW - pl - prr) + '" height="' + (PH - pt - pb) + '"/></clipPath></defs>');
+      pg.push('<line class="ax" x1="' + p0 + '" y1="' + pt + '" x2="' + p0 + '" y2="' + (PH - pb) + '"/><line class="ax" x1="' + pl + '" y1="' + (PH - pb) + '" x2="' + (PW - prr) + '" y2="' + (PH - pb) + '"/>');
+      pg.push('<text x="' + (PW - prr) + '" y="' + (PH - 8) + '" text-anchor="end">' + s.piAxis.replace("<sub>0</sub>", "₀").replace(/<[^>]+>/g, "") + "</text>");
+      pg.push('<text x="' + (p0 + (p0 > PW - 80 ? -4 : 4)) + '" y="' + (pt + 12) + '" text-anchor="' + (p0 > PW - 80 ? "end" : "start") + '">ψ (' + s.el.u + ")</text>");
+      pg.push('<text x="' + Math.max(p0, pl + 4) + '" y="' + (PH - 14) + '" text-anchor="middle">0</text>');
+      var ins = [];
+      var tline = function (P0, val, slope, cls) { // recta ψ = val + slope (Π − P0), en unidades internas
+        var d1 = xa1 / af, d2 = xa2 / af;
+        return '<line class="' + cls + '" x1="' + px(xa1) + '" y1="' + py(val + slope * (d1 - P0)) + '" x2="' + px(xa2) + '" y2="' + py(val + slope * (d2 - P0)) + '"/>';
+      };
+      if (st.env) {
+        for (k = 0; k <= 14; k++) {
+          var Pj2 = prg[0] + (prg[1] - prg[0]) * k / 14, xj2 = xOf(s, P, Pj2); if (xj2 === null) continue;
+          ins.push(tline(Pj2, s.f(xj2, P) - Pj2 * xj2, -xj2, "ce"));
+        }
+      }
+      ins.push('<path class="cf' + (st.env ? " env" : "") + '" d="' + path(ps.map(function (p) { return [px(p[0] * af), py(p[1])]; })) + '"/>');
+      ins.push(tline(Pi, r.psiTan, -r.x, "cb e4"));
+      pg.push('<g clip-path="url(#clp2)">' + ins.join("") + "</g>");
+      var cx = px(Pi * af), cy = py(r.psiTan);
+      pg.push('<line class="gd" x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (PH - pb) + '"/>');
+      pg.push('<text x="' + cx + '" y="' + (PH - 14) + '" text-anchor="middle" class="ti">Π</text>');
+      pg.push('<circle class="to e3 e4" cx="' + cx + '" cy="' + cy + '" r="4.5"/>');
+      var fyy = py(r.f);
+      if (fyy >= pt && fyy <= PH - pb) {
+        var rgt = p0 < 0.5 * PW;
+        pg.push('<circle class="tb e4" cx="' + p0 + '" cy="' + fyy + '" r="4.5"/>');
+        pg.push('<text x="' + (p0 + (rgt ? 8 : -8)) + '" y="' + (fyy - 8) + '" text-anchor="' + (rgt ? "start" : "end") + '" class="tb e4">f(x)</text>');
+      }
+      $("pleg").innerHTML = '<span class="l' + (st.env ? "fd" : "f") + '">ψ(Π)' + (st.env ? " (envolvente)" : "") + '</span><span class="lt2">tangente de pendiente −<i>x</i>(Π); corta Π = 0 en <i>f</i>(<i>x</i>)</span>';
+    } else {
+      pg.push('<text x="200" y="140" text-anchor="middle">ψ no está definida</text>');
+      $("pleg").innerHTML = "";
+    }
+    svgEl("pplot").innerHTML = pg.join("");
+
+    $("readout").innerHTML = readout;
+    $("msgs").innerHTML = msgs.map(function (m) { return '<li class="' + m[0] + '">' + m[1] + "</li>"; }).join("");
+    $("cons").innerHTML = cons(st.sys, st.step).map(function (c, j) { return '<li tabindex="0" data-k="' + (c.no ? 0 : j + 1) + '" class="' + (c.no ? "no" : "k" + (j + 1)) + '"><span class="lbl">' + c.t + "</span><p>" + c.h + "</p></li>"; }).join("");
+  }
+
+  /* ---------- Cómo se construye ψ ---------- */
+  var Tr = "<i>T</i><sub>ref</sub>", vr = "<i>v</i><sub>ref</sub>", sr = "<i>s</i><sub>ref</sub>", pr_ = "<i>p</i><sub>ref</sub>";
+  var cv_ = "<i>c<sub>v</sub></i>", cp_ = "<i>c<sub>p</sub></i>", Mm = "𝓜", Cm = "<i>C</i><sub>𝓜</sub>", Cc_ = "𝒞", B0 = "<i>B</i><sub>0</sub>";
+  var Sr = "<i>S</i><sub>ref</sub>", Ur = "<i>U</i><sub>ref</sub>", ar = "<i>a</i><sub>r</sub>";
+  var sGas = sr + " + " + cv_ + " ln(<i>T</i>/" + Tr + ") + <i>R</i> ln(<i>V</i>/<i>n</i>" + vr + ")";
+  var sVdw = sr + " + " + cv_ + " ln(<i>T</i>/" + Tr + ") + <i>R</i> ln[(<i>v</i> − <i>b</i>)/(" + vr + " − <i>b</i>)]";
+  var U21 = "<i>U</i>(<i>S</i>, <i>V</i>, <i>n</i>) = <i>n</i>" + cv_ + Tr + " (<i>n</i>" + vr + "/<i>V</i>)<sup><i>R</i>/" + cv_ + "</sup> exp[(<i>S</i>/<i>n</i> − " + sr + ")/" + cv_ + "]";
+  var F22 = "<i>F</i>(<i>T</i>, <i>V</i>, <i>n</i>) = <i>n</i>" + cv_ + "<i>T</i> − <i>nT</i> [" + sGas + "]";
+  var Uvdw = "<i>U</i>(<i>S</i>, <i>V</i>, <i>n</i>) = <i>n</i> {−<i>a</i>/<i>v</i> + " + cv_ + Tr + " [(" + vr + " − <i>b</i>)/(<i>v</i> − <i>b</i>)]<sup><i>R</i>/" + cv_ + "</sup> exp[(<i>s</i> − " + sr + ")/" + cv_ + "]}, con <i>v</i> = <i>V</i>/<i>n</i> y <i>s</i> = <i>S</i>/<i>n</i>";
+  var Fvdw = "<i>F</i>(<i>T</i>, <i>V</i>, <i>n</i>) = <i>n</i> [" + cv_ + "<i>T</i> − <i>a</i>/<i>v</i> − <i>T</i> (" + sVdw + ")]";
+  var Urad = "<i>U</i>(<i>S</i>, <i>V</i>) = (3/4)<sup>4/3</sup> <i>S</i><sup>4/3</sup>/(" + ar + "<i>V</i>)<sup>1/3</sup>";
+  var Upm = "<i>U</i>(<i>S</i>, " + Mm + ") = " + Ur + " exp[(<i>S</i> − " + Sr + ")/" + Cm + " + " + Mm + "²/(2" + Cc_ + Cm + ")], con " + Ur + " = " + Cm + Tr;
+  var Fpm = "<i>F</i>(<i>T</i>, " + Mm + ") = " + Cm + "<i>T</i> − <i>T</i> [" + Sr + " + " + Cm + " ln(<i>T</i>/" + Tr + ")] + <i>T</i>" + Mm + "²/(2" + Cc_ + ")";
+  function C(t, h, no) { return { t: t, h: h, no: !!no }; }
+  var T1 = "La pendiente", T2 = "Invertir: el punto de tangencia", T3 = "Sustituir: la ordenada al origen", T4 = "Verificar: la transformada inversa";
+  var CONS = {
+    gas: {
+      F: [C(T1, "<i>f</i> = " + U21 + " (21). Su pendiente es Π = (∂<i>U</i>/∂<i>S</i>)<sub><i>V</i>,<i>n</i></sub> = <i>U</i>/(<i>n</i>" + cv_ + ") = <i>T</i>, es decir, <i>U</i> = <i>n</i>" + cv_ + "<i>T</i>."),
+          C(T2, "Despejando <i>S</i> de (21) con <i>U</i> = <i>n</i>" + cv_ + "<i>T</i>: <i>S</i>(<i>T</i>, <i>V</i>, <i>n</i>) = <i>n</i> [" + sGas + "], que es (20)."),
+          C(T3, "ψ = <i>U</i> − <i>TS</i> = " + F22 + ", que es (22)."),
+          C(T4, "−(∂<i>F</i>/∂<i>T</i>)<sub><i>V</i>,<i>n</i></sub> = <i>S</i>, el punto de tangencia, y <i>F</i> + <i>TS</i> = <i>U</i>: la tangente a ψ en Π corta Π = 0 en <i>f</i>(<i>x</i>). Además −(∂<i>F</i>/∂<i>V</i>)<sub><i>T</i>,<i>n</i></sub> = <i>nRT</i>/<i>V</i> = <i>p</i> y (∂<i>F</i>/∂<i>n</i>)<sub><i>T</i>,<i>V</i></sub> = μ (23).")],
+      H: [C(T1, "<i>f</i> = " + U21 + " (21), ahora como función de <i>V</i>. Su pendiente es Π = (∂<i>U</i>/∂<i>V</i>)<sub><i>S</i>,<i>n</i></sub> = −(<i>R</i>/" + cv_ + ") <i>U</i>/<i>V</i> = −<i>nRT</i>/<i>V</i> = −<i>p</i>."),
+          C(T2, "Con <i>V</i> = <i>nRT</i>/<i>p</i> en (20), <i>S</i>/<i>n</i> = " + sr + " + " + cp_ + " ln(<i>T</i>/" + Tr + ") − <i>R</i> ln(<i>p</i>/" + pr_ + "), así que <i>T</i>(<i>S</i>, <i>p</i>, <i>n</i>) = " + Tr + " (<i>p</i>/" + pr_ + ")<sup><i>R</i>/" + cp_ + "</sup> exp[(<i>S</i>/<i>n</i> − " + sr + ")/" + cp_ + "] y <i>V</i> = <i>nRT</i>/<i>p</i>."),
+          C(T3, "ψ = <i>U</i> + <i>pV</i> = <i>n</i>" + cv_ + "<i>T</i> + <i>nRT</i> = <i>n</i>" + cp_ + "<i>T</i>, es decir, <i>H</i>(<i>S</i>, <i>p</i>, <i>n</i>) = <i>n</i>" + cp_ + Tr + " (<i>p</i>/" + pr_ + ")<sup><i>R</i>/" + cp_ + "</sup> exp[(<i>S</i>/<i>n</i> − " + sr + ")/" + cp_ + "], que es (25)."),
+          C(T4, "(∂<i>H</i>/∂<i>p</i>)<sub><i>S</i>,<i>n</i></sub> = (<i>R</i>/" + cp_ + ") <i>H</i>/<i>p</i> = <i>nRT</i>/<i>p</i> = <i>V</i>: con Π = −<i>p</i>, <i>d</i>ψ/<i>d</i>Π = −<i>V</i>.")],
+      G: [C(T1, "<i>f</i> = " + F22 + " (22), como función de <i>V</i>. Su pendiente es Π = (∂<i>F</i>/∂<i>V</i>)<sub><i>T</i>,<i>n</i></sub> = −<i>nRT</i>/<i>V</i> = −<i>p</i>."),
+          C(T2, "<i>V</i>(<i>T</i>, <i>p</i>, <i>n</i>) = <i>nRT</i>/<i>p</i>, así que <i>V</i>/(<i>n</i>" + vr + ") = (<i>T</i>/" + Tr + ")(" + pr_ + "/<i>p</i>), con " + pr_ + " = <i>RT</i><sub>ref</sub>/" + vr + "."),
+          C(T3, "ψ = <i>F</i> + <i>pV</i> = <i>F</i> + <i>nRT</i>. Sustituyendo, <i>G</i>(<i>T</i>, <i>p</i>, <i>n</i>) = <i>nT</i> [" + cp_ + " − " + sr + " − " + cp_ + " ln(<i>T</i>/" + Tr + ") + <i>R</i> ln(<i>p</i>/" + pr_ + ")], que es (24). Por mol es μ(<i>T</i>, <i>p</i>)."),
+          C(T4, "(∂<i>G</i>/∂<i>p</i>)<sub><i>T</i>,<i>n</i></sub> = <i>nRT</i>/<i>p</i> = <i>V</i>, el punto de tangencia, y <i>G</i> − <i>pV</i> = <i>F</i>.")],
+      O: [C(T1, "<i>f</i> = " + F22 + " (22), como función de <i>n</i>. Su pendiente es Π = (∂<i>F</i>/∂<i>n</i>)<sub><i>T</i>,<i>V</i></sub> = <i>T</i> (" + cp_ + " − <i>s</i>) = μ (23), con <i>s</i> = " + sGas + "."),
+          C(T2, "Despejando <i>n</i>: <i>n</i>(<i>T</i>, <i>V</i>, μ) = (<i>V</i>/" + vr + ") (<i>T</i>/" + Tr + ")<sup>" + cv_ + "/<i>R</i></sup> exp[(μ/<i>T</i> − " + cp_ + " + " + sr + ")/<i>R</i>]."),
+          C(T3, "ψ = <i>F</i> − μ<i>n</i> = <i>n</i>(" + cv_ + "<i>T</i> − <i>Ts</i>) − <i>nT</i>(" + cp_ + " − <i>s</i>) = −<i>nRT</i> = −<i>pV</i>. Con el <i>n</i> del paso 2, Ω(<i>T</i>, <i>V</i>, μ) = −<i>V</i>" + pr_ + " (<i>T</i>/" + Tr + ")<sup>" + cp_ + "/<i>R</i></sup> exp[(μ/<i>T</i> − " + cp_ + " + " + sr + ")/<i>R</i>], que es (26)."),
+          C(T4, "−(∂Ω/∂μ)<sub><i>T</i>,<i>V</i></sub> = −Ω/(<i>RT</i>) = <i>n</i>, el punto de tangencia, y Ω + μ<i>n</i> = <i>F</i>.")]
+    },
+    vdw: {
+      F: [C(T1, "<i>f</i> = " + Uvdw + ". Su pendiente es Π = (∂<i>U</i>/∂<i>S</i>)<sub><i>V</i>,<i>n</i></sub> = " + Tr + " [(" + vr + " − <i>b</i>)/(<i>v</i> − <i>b</i>)]<sup><i>R</i>/" + cv_ + "</sup> exp[(<i>s</i> − " + sr + ")/" + cv_ + "] = <i>T</i>, es decir, <i>U</i> = <i>n</i>(" + cv_ + "<i>T</i> − <i>a</i>/<i>v</i>)."),
+          C(T2, "Despejando: <i>S</i>(<i>T</i>, <i>V</i>, <i>n</i>) = <i>n</i> [" + sVdw + "]."),
+          C(T3, "ψ = <i>U</i> − <i>TS</i> = " + Fvdw + "."),
+          C(T4, "−(∂<i>F</i>/∂<i>T</i>)<sub><i>V</i>,<i>n</i></sub> = <i>S</i>, el punto de tangencia, y −(∂<i>F</i>/∂<i>V</i>)<sub><i>T</i>,<i>n</i></sub> = <i>RT</i>/(<i>v</i> − <i>b</i>) − <i>a</i>/<i>v</i>² = <i>p</i>, la ecuación de Van der Waals.")],
+      G: [C(T1, "<i>f</i> = " + Fvdw + ", como función de <i>V</i>. Su pendiente es Π = (∂<i>F</i>/∂<i>V</i>)<sub><i>T</i>,<i>n</i></sub> = −[<i>RT</i>/(<i>v</i> − <i>b</i>) − <i>a</i>/<i>v</i>²] = −<i>p</i>."),
+          C(T2, "Para despejar <i>v</i>(<i>T</i>, <i>p</i>) hay que resolver <i>pv</i>³ − (<i>pb</i> + <i>RT</i>)<i>v</i>² + <i>av</i> − <i>ab</i> = 0, una cúbica en <i>v</i>. Para <i>T</i> &gt; <i>T<sub>c</sub></i> tiene una sola raíz con κ<sub><i>T</i></sub> &gt; 0, pero su fórmula (de Cardano) no da una expresión útil: la herramienta la encuentra numéricamente. Para <i>T</i> &lt; <i>T<sub>c</sub></i>, a algunas presiones hay tres raíces, y donde κ<sub><i>T</i></sub> &lt; 0 la inversión falla."),
+          C(T3, "ψ = <i>F</i> + <i>pV</i> = <i>n</i> [" + cv_ + "<i>T</i> − 2<i>a</i>/<i>v</i> + <i>RTv</i>/(<i>v</i> − <i>b</i>) − <i>T</i> (" + sVdw + ")], evaluada en la raíz <i>v</i>(<i>T</i>, <i>p</i>). Es <i>G</i>(<i>T</i>, <i>p</i>, <i>n</i>): bien definida, pero sin expresión cerrada; su valor es el mínimo (19)."),
+          C(T4, "(∂<i>G</i>/∂<i>p</i>)<sub><i>T</i>,<i>n</i></sub> = <i>V</i>, el punto de tangencia.")]
+    },
+    rad: {
+      F: [C(T1, "<i>f</i> = " + Urad + ". Su pendiente es Π = (∂<i>U</i>/∂<i>S</i>)<sub><i>V</i></sub> = (4/3) <i>U</i>/<i>S</i> = <i>T</i>."),
+          C(T2, "Despejando: <i>S</i>(<i>T</i>, <i>V</i>) = (4/3) " + ar + "<i>VT</i>³, y <i>U</i> = " + ar + "<i>VT</i>⁴ (Stefan–Boltzmann)."),
+          C(T3, "ψ = <i>U</i> − <i>TS</i> = " + ar + "<i>VT</i>⁴ − (4/3) " + ar + "<i>VT</i>⁴, es decir, <i>F</i>(<i>T</i>, <i>V</i>) = −" + ar + "<i>VT</i>⁴/3."),
+          C(T4, "−(∂<i>F</i>/∂<i>T</i>)<sub><i>V</i></sub> = (4/3)" + ar + "<i>VT</i>³ = <i>S</i>, el punto de tangencia, y −(∂<i>F</i>/∂<i>V</i>)<sub><i>T</i></sub> = " + ar + "<i>T</i>⁴/3 = <i>p</i>.")],
+      H: [C(T1, "<i>f</i> = " + Urad + ", como función de <i>V</i>. Su pendiente es Π = (∂<i>U</i>/∂<i>V</i>)<sub><i>S</i></sub> = −<i>U</i>/(3<i>V</i>) = −<i>p</i>, es decir, <i>U</i> = 3<i>pV</i>."),
+          C(T2, "Con <i>U</i> = 3<i>pV</i> en <i>S</i> = (4/3) " + ar + "<sup>1/4</sup><i>V</i><sup>1/4</sup><i>U</i><sup>3/4</sup>: <i>V</i>(<i>S</i>, <i>p</i>) = 3<sup>1/4</sup><i>S</i>/(4 " + ar + "<sup>1/4</sup><i>p</i><sup>3/4</sup>)."),
+          C(T3, "ψ = <i>U</i> + <i>pV</i> = 4<i>pV</i>, es decir, <i>H</i>(<i>S</i>, <i>p</i>) = 3<sup>1/4</sup> <i>S p</i><sup>1/4</sup>/" + ar + "<sup>1/4</sup> (= 4<i>U</i>/3 = <i>TS</i>)."),
+          C(T4, "(∂<i>H</i>/∂<i>p</i>)<sub><i>S</i></sub> = 3<sup>1/4</sup><i>S</i>/(4 " + ar + "<sup>1/4</sup><i>p</i><sup>3/4</sup>) = <i>V</i>, el punto de tangencia.")],
+      G: [C(T1, "<i>f</i> = <i>F</i>(<i>T</i>, <i>V</i>) = −" + ar + "<i>VT</i>⁴/3, como función de <i>V</i>. Su pendiente es Π = (∂<i>F</i>/∂<i>V</i>)<sub><i>T</i></sub> = −" + ar + "<i>T</i>⁴/3 = −<i>p</i>, la misma para todo <i>V</i>."),
+          C(T2, "No se puede: la pendiente no depende de <i>V</i>, (∂²<i>F</i>/∂<i>V</i>²)<sub><i>T</i></sub> = 0, y no existe <i>V</i>(<i>T</i>, <i>p</i>).", true),
+          C(T3, "La única tangente es la propia recta, que pasa por el origen: <i>F</i> + <i>pV</i> = 0 en todos los estados. Así <i>G</i> = 0 no es una función fundamental, y la forma de Euler, <i>U</i> = <i>TS</i> − <i>pV</i>, dice que μ = 0.", true)]
+    },
+    pm: {
+      F: [C(T1, "<i>f</i> = " + Upm + ". Su pendiente es Π = (∂<i>U</i>/∂<i>S</i>)<sub>" + Mm + "</sub> = <i>U</i>/" + Cm + " = <i>T</i>, es decir, <i>U</i> = " + Cm + "<i>T</i>."),
+          C(T2, "Despejando: <i>S</i>(<i>T</i>, " + Mm + ") = " + Sr + " + " + Cm + " ln(<i>T</i>/" + Tr + ") − " + Mm + "²/(2" + Cc_ + ")."),
+          C(T3, "ψ = <i>U</i> − <i>TS</i> = " + Fpm + "."),
+          C(T4, "−(∂<i>F</i>/∂<i>T</i>)<sub>" + Mm + "</sub> = <i>S</i>, el punto de tangencia, y (∂<i>F</i>/∂" + Mm + ")<sub><i>T</i></sub> = <i>T</i>" + Mm + "/" + Cc_ + " = " + B0 + ", la ley de Curie.")],
+      U2: [C(T1, "<i>f</i> = " + Upm + ", como función de " + Mm + ". Su pendiente es Π = (∂<i>U</i>/∂" + Mm + ")<sub><i>S</i></sub> = <i>U</i>" + Mm + "/(" + Cc_ + Cm + ") = " + B0 + "."),
+          C(T2, "Con <i>y</i> = " + Mm + "²/(" + Cc_ + Cm + "), la ecuación del paso 1 queda <i>y</i> e<sup><i>y</i></sup> = " + Cc_ + Cm + B0 + "²/[" + Ur + "² e<sup>2(<i>S</i> − " + Sr + ")/" + Cm + "</sup>]. Su solución es la función W de Lambert, que no es elemental: la herramienta encuentra " + Mm + "(<i>S</i>, " + B0 + ") numéricamente."),
+          C(T3, "ψ = <i>U</i> − " + B0 + Mm + ", evaluada en " + Mm + "(<i>S</i>, " + B0 + "). Su valor es el mínimo (19)."),
+          C(T4, "−(∂ψ/∂" + B0 + ")<sub><i>S</i></sub> = " + Mm + ", el punto de tangencia.")],
+      G: [C(T1, "<i>f</i> = " + Fpm + ", como función de " + Mm + ". Su pendiente es Π = (∂<i>F</i>/∂" + Mm + ")<sub><i>T</i></sub> = <i>T</i>" + Mm + "/" + Cc_ + " = " + B0 + "."),
+          C(T2, "Despejando: " + Mm + "(<i>T</i>, " + B0 + ") = " + Cc_ + B0 + "/<i>T</i>, la ley de Curie."),
+          C(T3, "ψ = <i>F</i> − " + B0 + Mm + " = " + Cm + "<i>T</i> − <i>T</i> [" + Sr + " + " + Cm + " ln(<i>T</i>/" + Tr + ")] + " + Cc_ + B0 + "²/(2<i>T</i>) − " + Cc_ + B0 + "²/<i>T</i> = " + Cm + "<i>T</i> − <i>T</i> [" + Sr + " + " + Cm + " ln(<i>T</i>/" + Tr + ")] − " + Cc_ + B0 + "²/(2<i>T</i>)."),
+          C(T4, "−(∂ψ/∂" + B0 + ")<sub><i>T</i></sub> = " + Cc_ + B0 + "/<i>T</i> = " + Mm + ", el punto de tangencia.")]
+    }
+  };
+  function cons(sid, kid) { return CONS[sid][kid]; }
+  window.Legendre.cons = cons;
+
+  $("cv-3").addEventListener("click", function () { cvState = 1.5 * R; this.setAttribute("aria-pressed", "true"); $("cv-5").setAttribute("aria-pressed", "false"); render(); });
+  $("cv-5").addEventListener("click", function () { cvState = 2.5 * R; this.setAttribute("aria-pressed", "true"); $("cv-3").setAttribute("aria-pressed", "false"); render(); });
+  $("v-tan").addEventListener("click", function () { st.env = false; this.setAttribute("aria-pressed", "true"); $("v-env").setAttribute("aria-pressed", "false"); render(); });
+  $("v-env").addEventListener("click", function () { st.env = true; this.setAttribute("aria-pressed", "true"); $("v-tan").setAttribute("aria-pressed", "false"); render(); });
+  $("s-pi").addEventListener("input", function () { st.pi = +this.value; render(); });
+  $("s-x2").addEventListener("input", function () { st.x2 = +this.value; render(); });
+  var hlOn = function (e) {
+    var li = e.target.closest ? e.target.closest("ol.cons li") : null, k = li ? li.getAttribute("data-k") : "0";
+    ["plot", "pplot"].forEach(function (id) { var el = $(id); el.classList.remove("hl-1", "hl-2", "hl-3", "hl-4"); if (k !== "0") el.classList.add("hl-" + k); });
+  };
+  ["mouseover", "focusin", "click"].forEach(function (ev) { $("cons").addEventListener(ev, hlOn); });
+  $("cons").addEventListener("mouseleave", function () { ["plot", "pplot"].forEach(function (id) { $(id).classList.remove("hl-1", "hl-2", "hl-3", "hl-4"); }); });
+
+  window.Legendre.set = function (sys, stp, P, pi, x2, env) {
+    st.sys = sys; st.step = stp; buildSys(); if (stp !== ORDER[sys][0]) { st.step = stp; buildStep(); }
+    if (P) Object.keys(P).forEach(function (k) { var fx = step().fixed.filter(function (f) { return f.k === k; })[0]; st.P[k] = P[k]; if (fx) $("s-" + k).value = P[k] * fx.f; });
+    if (pi != null) { st.pi = pi; $("s-pi").value = pi; }
+    if (x2 != null) { st.x2 = x2; $("s-x2").value = x2; }
+    if (env != null) $(env ? "v-env" : "v-tan").click(); else render();
+  };
+  buildSys();
+})();
+</script>
+</body>
+</html>
